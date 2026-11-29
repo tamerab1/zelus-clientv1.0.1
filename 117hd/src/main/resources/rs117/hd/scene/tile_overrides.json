@@ -8,6 +8,14 @@
     "blended": false
   },
   {
+    "name": "KARN_CASINO_FLOORS",
+    "description": "The Karn Casino island (region 5706, cache stage 71), 2026-11-29: every floor (map values 2 dark marble, 3 / 4 the walk checker, 11 the flower hall, 157 / 331 the gold / red flower lanes) as hard-edged gloss marble in its own colour. Without a rule 117HD blended the tiles and smeared the lane checker into blobs (user screenshots). Listed early so no vanilla rule outranks it.",
+    "area": "KARN_CASINO",
+    "overlayIds": [ 2, 3, 4, 11, 157, 331 ],
+    "groundMaterial": "MARBLE_1_GLOSS",
+    "blended": false
+  },
+  {
     "name": "ZELUS_HOME_CASINO_CHECKER",
     "description": "Zelus home casino floor (2026-10-21): the red / gold checker (map values 72 / 157 = overlays 71 / 156) as hard-edged gloss tiles. Without a rule the tiles fell back to NONE (dirt, blended) and smudged into muddy diamonds. Listed first so no area-wide rule outranks it.",
     "area": "ZELUS_HOME_CASINO_FLOOR",

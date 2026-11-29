@@ -1,5 +1,11 @@
 [
   {
+    "name": "KARN_CASINO",
+    "aabbs": [
+      [ 1408, 4736, 1471, 4799 ]
+    ]
+  },
+  {
     "name": "ZELUS_HOME_CASINO_FLOOR",
     "aabbs": [
       [ 3114, 3464, 3134, 3476 ]
