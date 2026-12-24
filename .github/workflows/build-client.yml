@@ -1,6 +1,6 @@
 name: Build Client
 
-# Publishes the game client and the Karn Beta launcher (Windows / macOS / Linux / universal jar) to the rolling
+# Publishes the game client and the Karn launcher (Windows / macOS / Linux / universal jar) to the rolling
 # `development-latest` GitHub Release on THIS repo, which Launcher.java's CLIENT_URL / CLIENT_SHA_URL / launcher.version
 # and the website's Download page point at.
 #
@@ -8,6 +8,9 @@ name: Build Client
 # .tar.gz) launchers next to the Windows installer, and the launcher self-update stamp (launcher_version = the build
 # number, published as launcher.version). The old Zelus asset names are still uploaded for one transition period so
 # links already posted elsewhere keep working.
+#
+# Launch 2026-12-24: Karn (no more Beta). New asset names Karn-* / karn-launcher.jar; the KarnBeta-* and
+# karn-beta-launcher.jar names are still uploaded as copies so existing links and installs keep working.
 
 on:
   push:
@@ -44,8 +47,9 @@ jobs:
         run: |
           mkdir -p release
           cp runelite-client/build/libs/client-*-all.jar release/client.jar
-          cp runelite-client-launcher/build/libs/runelite-client-launcher-all.jar release/karn-beta-launcher.jar
-          cp release/karn-beta-launcher.jar release/zelus-launcher.jar   # transition: the old asset name
+          cp runelite-client-launcher/build/libs/runelite-client-launcher-all.jar release/karn-launcher.jar
+          cp release/karn-launcher.jar release/karn-beta-launcher.jar   # transition: the beta asset name
+          cp release/karn-launcher.jar release/zelus-launcher.jar   # transition: the old asset name
           echo "${LAUNCHER_BUILD}" > release/launcher.version
           cd release
           sha256sum client.jar > client.sha256
@@ -74,7 +78,7 @@ jobs:
           gh release delete development-latest --yes --cleanup-tag --repo "${{ github.repository }}" || true
           gh release create development-latest \
             release/client.jar release/client.sha256 release/launcher.version \
-            release/karn-beta-launcher.jar release/zelus-launcher.jar \
+            release/karn-launcher.jar release/karn-beta-launcher.jar release/zelus-launcher.jar \
             release/karn-client-windows.zip release/karn-client-mac.zip \
             release/zelus-client-windows.zip release/zelus-client-mac.zip \
             --repo "${{ github.repository }}" \
@@ -86,7 +90,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: launcher-jar
-          path: release/karn-beta-launcher.jar
+          path: release/karn-launcher.jar
 
   # jpackage can't cross-compile: every installer is built on its own OS from the launcher jar the build job produced.
   build-windows-installer:
@@ -126,32 +130,33 @@ jobs:
         run: |
           jpackage `
             --type exe `
-            --name "Karn Beta" `
+            --name "Karn" `
             --input input `
-            --main-jar karn-beta-launcher.jar `
+            --main-jar karn-launcher.jar `
             --main-class runelite.launcher.Launcher `
             --icon runelite-client-launcher\src\main\resources\karn_icon.ico `
             --app-version "1.0.${{ github.run_number }}" `
             --win-upgrade-uuid B2871B0F-6CBC-4306-BF19-4361861C6554 `
             --vendor Karn `
-            --description "Karn Beta" `
+            --description "Karn" `
             --win-shortcut `
             --win-menu `
-            --win-menu-group "Karn Beta" `
+            --win-menu-group "Karn" `
             --win-dir-chooser `
             --win-per-user-install `
             --dest dist
 
       - name: Rename installer to match the download page
         run: |
-          $built = Get-ChildItem -Path "dist" -Filter "Karn Beta-*.exe" | Select-Object -First 1
+          $built = Get-ChildItem -Path "dist" -Filter "Karn-*.exe" | Select-Object -First 1
+          Copy-Item $built.FullName "dist\Karn-windows.exe"
           Copy-Item $built.FullName "dist\KarnBeta-windows.exe"
           Copy-Item $built.FullName "dist\ZelusLauncher-windows.exe"
 
       - name: Upload installer onto the development-latest release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload development-latest dist\KarnBeta-windows.exe dist\ZelusLauncher-windows.exe --clobber --repo "${{ github.repository }}"
+        run: gh release upload development-latest dist\Karn-windows.exe dist\KarnBeta-windows.exe dist\ZelusLauncher-windows.exe --clobber --repo "${{ github.repository }}"
 
   # macOS: one .dmg per CPU (jpackage bundles a runtime for the runner's own architecture): macos-15 = Apple Silicon,
   # macos-15-intel = Intel. Unsigned (no Apple Developer ID yet): players right-click > Open the first time.
@@ -197,23 +202,25 @@ jobs:
         run: |
           jpackage \
             --type dmg \
-            --name "Karn Beta" \
+            --name "Karn" \
             --input input \
-            --main-jar karn-beta-launcher.jar \
+            --main-jar karn-launcher.jar \
             --main-class runelite.launcher.Launcher \
             --icon karn.icns \
             --app-version "1.0.${{ github.run_number }}" \
             --vendor Karn \
-            --description "Karn Beta" \
+            --description "Karn" \
             --mac-package-identifier com.karnps.launcher \
-            --mac-package-name "Karn Beta" \
+            --mac-package-name "Karn" \
             --dest dist
-          cp dist/*.dmg "dist/KarnBeta-macos-${{ matrix.arch }}.dmg"
+          built=$(ls dist/*.dmg | head -1)
+          cp "$built" "dist/Karn-macos-${{ matrix.arch }}.dmg"
+          cp "$built" "dist/KarnBeta-macos-${{ matrix.arch }}.dmg"
 
       - name: Upload disk image onto the development-latest release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload development-latest "dist/KarnBeta-macos-${{ matrix.arch }}.dmg" --clobber --repo "${{ github.repository }}"
+        run: gh release upload development-latest "dist/Karn-macos-${{ matrix.arch }}.dmg" "dist/KarnBeta-macos-${{ matrix.arch }}.dmg" --clobber --repo "${{ github.repository }}"
 
   # Linux: a portable app image (.tar.gz, runs anywhere glibc does) and the same app as an .AppImage.
   build-linux-launcher:
@@ -240,32 +247,34 @@ jobs:
         run: |
           jpackage \
             --type app-image \
-            --name KarnBeta \
+            --name Karn \
             --input input \
-            --main-jar karn-beta-launcher.jar \
+            --main-jar karn-launcher.jar \
             --main-class runelite.launcher.Launcher \
             --icon runelite-client-launcher/src/main/resources/karn_icon.png \
             --app-version "1.0.${{ github.run_number }}" \
             --vendor Karn \
-            --description "Karn Beta" \
+            --description "Karn" \
             --dest dist
-          tar -C dist -czf dist/KarnBeta-linux-x64.tar.gz KarnBeta
+          tar -C dist -czf dist/Karn-linux-x64.tar.gz Karn
+          cp dist/Karn-linux-x64.tar.gz dist/KarnBeta-linux-x64.tar.gz
 
       - name: Wrap it as an AppImage
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq libfuse2 >/dev/null
           curl -fsSL -o appimagetool https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
           chmod +x appimagetool
-          app=KarnBeta.AppDir
+          app=Karn.AppDir
           mkdir -p "$app/usr"
-          cp -r dist/KarnBeta/* "$app/usr/"
+          cp -r dist/Karn/* "$app/usr/"
           cp runelite-client-launcher/src/main/resources/karn_icon.png "$app/karn.png"
-          printf '[Desktop Entry]\nType=Application\nName=Karn Beta\nExec=KarnBeta\nIcon=karn\nCategories=Game;\n' > "$app/karn.desktop"
-          printf '#!/bin/sh\nHERE="$(dirname "$(readlink -f "$0")")"\nexec "$HERE/usr/bin/KarnBeta" "$@"\n' > "$app/AppRun"
+          printf '[Desktop Entry]\nType=Application\nName=Karn\nExec=Karn\nIcon=karn\nCategories=Game;\n' > "$app/karn.desktop"
+          printf '#!/bin/sh\nHERE="$(dirname "$(readlink -f "$0")")"\nexec "$HERE/usr/bin/Karn" "$@"\n' > "$app/AppRun"
           chmod +x "$app/AppRun"
-          ARCH=x86_64 ./appimagetool "$app" dist/KarnBeta-linux-x86_64.AppImage
+          ARCH=x86_64 ./appimagetool "$app" dist/Karn-linux-x86_64.AppImage
+          cp dist/Karn-linux-x86_64.AppImage dist/KarnBeta-linux-x86_64.AppImage
 
       - name: Upload onto the development-latest release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload development-latest dist/KarnBeta-linux-x64.tar.gz dist/KarnBeta-linux-x86_64.AppImage --clobber --repo "${{ github.repository }}"
+        run: gh release upload development-latest dist/Karn-linux-x64.tar.gz dist/Karn-linux-x86_64.AppImage dist/KarnBeta-linux-x64.tar.gz dist/KarnBeta-linux-x86_64.AppImage --clobber --repo "${{ github.repository }}"

@@ -46,14 +46,14 @@ public final class OldLauncherNotice
 		{
 			int[] choice = {1};
 			SwingUtilities.invokeAndWait(() -> choice[0] = JOptionPane.showOptionDialog(null,
-				"<html><b>Zelus is now Karn Beta!</b><br><br>"
+				"<html><b>Zelus is now Karn!</b><br><br>"
 					+ "You opened the game with the old <b>Zelus launcher</b>.<br>"
-					+ "Please download the new <b>Karn Beta launcher</b> from karnps.com/play<br>"
+					+ "Please download the new <b>Karn launcher</b> from karnps.com/play<br>"
 					+ "and use it from now on (it replaces the Zelus launcher when you install it).<br><br>"
-					+ "Karn Beta is a fresh start: everyone begins with a brand-new character.</html>",
-				"Karn Beta - new launcher",
+					+ "Karn is a fresh start: everyone begins with a brand-new character.</html>",
+				"Karn - new launcher",
 				JOptionPane.YES_NO_OPTION, JOptionPane.INFORMATION_MESSAGE, null,
-				new String[]{"Download Karn Beta", "Continue for now"}, "Download Karn Beta"));
+				new String[]{"Download Karn", "Continue for now"}, "Download Karn"));
 			if (choice[0] == 0 && Desktop.isDesktopSupported())
 			{
 				Desktop.getDesktop().browse(URI.create(DOWNLOAD_PAGE));

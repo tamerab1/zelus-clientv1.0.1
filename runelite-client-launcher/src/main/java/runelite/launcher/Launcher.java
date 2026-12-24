@@ -100,7 +100,7 @@ public class Launcher {
 							+ (t.getMessage() != null ? (": " + t.getMessage()) : "")
 							+ "\n\nA log file has been saved to:\n" + LauncherLog.logFile().getAbsolutePath()
 							+ "\n\nPlease share this file if you need help.",
-					"Karn Beta - Error",
+					"Karn - Error",
 					javax.swing.JOptionPane.ERROR_MESSAGE);
 			System.exit(1);
 		}
@@ -247,9 +247,9 @@ public class Launcher {
 				return;
 			int[] choice = { 1 };
 			SwingUtilities.invokeAndWait(() -> choice[0] = javax.swing.JOptionPane.showOptionDialog(null,
-				"A new Karn Beta launcher is available (build " + remote + ", you have " + local + ").\n"
+				"A new Karn launcher is available (build " + remote + ", you have " + local + ").\n"
 					+ "Your game still updates itself; the new launcher brings launcher fixes.",
-				"Karn Beta update", javax.swing.JOptionPane.YES_NO_OPTION, javax.swing.JOptionPane.INFORMATION_MESSAGE,
+				"Karn update", javax.swing.JOptionPane.YES_NO_OPTION, javax.swing.JOptionPane.INFORMATION_MESSAGE,
 				null, new String[] { "Download", "Later" }, "Download"));
 			if (choice[0] == 0 && java.awt.Desktop.isDesktopSupported())
 				java.awt.Desktop.getDesktop().browse(java.net.URI.create(DOWNLOAD_PAGE));
@@ -650,7 +650,7 @@ public class Launcher {
 		private volatile String progressText = null;
 
 		private SplashScreen() {
-			setTitle("Karn Beta");
+			setTitle("Karn");
 
 			setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 			setUndecorated(true);
